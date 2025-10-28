@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Method: Paired Comparisons</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Using Inter for body and Lora for headings -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+    <style>
+        /* Animation CSS - Faster Duration */
+        .fade-element {
+          opacity: 0;
+          transform: translateY(20px); 
+          transition: opacity 0.3s ease-out, transform 0.3s ease-out; 
+          will-change: opacity, transform; 
+        }
+        .fade-element.visible {
+          opacity: 1;
+          transform: translateY(0); 
+        }
+        /* END Animation CSS */
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDF9F7; /* Warm Beige background */
+            color: #6D5F5B; /* Slightly softer warm brown text */
+            overflow-x: hidden; 
+        }
+        .font-serif {
+            font-family: 'Lora', serif;
+        }
+        
+        /* --- New Green-Based Color Palette --- */
+        :root {
+            --bg-main: #FDF9F7; /* Keep warm beige background */
+            --text-main: #6D5F5B; /* Keep warm brown text */
+            --primary: #6D9773; /* Muted Forest Green */
+            --secondary: #9DBF9E; /* Lighter Sage Green */
+            --accent: #5F8B68; /* Slightly deeper accent green */
+            --muted: #A19C97; /* Warm Grey - unchanged */
+            --light-bg: #F5F1ED; /* Lighter Warm Beige - unchanged */
+            --white-ish: #FDFBF5; /* Near white - unchanged */
+            --warning-bg: #EAF7E9; /* Very light green for warnings */
+            --warning-border: #9DBF9E; /* Secondary green for warning border */
+            --success: #A3D979; /* Soft Green from previous - for consistency if used */
+        }
+
+        .text-primary { color: var(--primary); }
+        .bg-primary { background-color: var(--primary); }
+        .border-primary { border-color: var(--primary); }
+
+        .text-secondary { color: var(--secondary); }
+        .bg-secondary { background-color: var(--secondary); }
+        .border-secondary { border-color: var(--secondary); }
+        
+        .text-accent { color: var(--accent); }
+        .bg-accent { background-color: var(--accent); }
+        .border-accent { border-color: var(--accent); }
+
+        .text-muted { color: var(--muted); }
+        .bg-muted { background-color: var(--muted); }
+        .border-muted { border-color: var(--muted); }
+
+        .bg-light { background-color: var(--light-bg); }
+        .text-white-ish { color: var(--white-ish); }
+        .bg-warning { background-color: var(--warning-bg); }
+        .border-warning { border-color: var(--warning-border); }
+        .text-success { color: var(--success); }
+
+
+        /* Gradient Text: Primary to Secondary Green */
+        .gradient-text {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .blob {
+            position: absolute; border-radius: 50%;
+            filter: blur(100px); opacity: 0.15; z-index: -1;
+        }
+
+        /* --- CSS for Embedded Video --- */
+        .video-wrapper {
+          position: relative; text-align: center; margin: 40px auto; 
+          width: 100%; max-width: 900px; border-radius: 16px; 
+          overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.15); 
+        }
+        .infographic-video { width: 100%; height: auto; display: block; border: none; outline: none; }
+        .play-overlay {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            background-color: rgba(0, 0, 0, 0.3); cursor: pointer; opacity: 1;
+            transition: opacity 0.3s ease-out; 
+        }
+        .play-overlay.hidden { opacity: 0; pointer-events: none; }
+        .play-icon { width: 80px; height: 80px; color: rgba(255, 255, 255, 0.85); transition: transform 0.2s ease-out; }
+        .play-overlay:hover .play-icon { transform: scale(1.1); }
+        /* --- END Video CSS --- */
+
+        /* --- CSS for Interactive Paired Comparison --- */
+         .paired-comparison-container {
+             background-color: var(--light-bg);
+             padding: 1.5rem; border-radius: 0.5rem; 
+             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); 
+             margin-top: 2rem; 
+         }
+         .comparison-pair {
+             display: flex;
+             justify-content: space-between;
+             align-items: center;
+             padding: 1rem 0;
+             border-bottom: 1px solid var(--primary); /* Use primary green for border */
+             border-color: rgba(109, 151, 115, 0.3); /* Muted Forest Green with transparency */
+         }
+         .comparison-pair:last-child { border-bottom: none; }
+         .stimulus-label {
+             font-weight: 600;
+             text-align: center;
+             padding: 0.5rem;
+             flex: 1; /* Take equal space */
+             display: flex; /* Enable flex for emoji alignment */
+             align-items: center; /* Center emoji vertically */
+             justify-content: center; /* Center content horizontally */
+             gap: 0.5rem; /* Space between emoji and text */
+         }
+         .vs-divider {
+             color: var(--muted);
+             font-style: italic;
+             padding: 0 1rem;
+         }
+         .stimulus-option input[type="radio"] {
+             appearance: none; /* Hide default radio */
+             width: 18px; height: 18px; /* Slightly smaller */
+             border: 2px solid var(--primary); 
+             border-radius: 50%; cursor: pointer;
+             transition: background-color 0.18s ease-out, box-shadow 0.18s ease-out;
+             position: relative; margin-right: 0.5rem; /* Space before label */
+             vertical-align: middle; /* Align with label text */
+         }
+         .stimulus-option input[type="radio"]::before {
+             content: ''; display: block; width: 10px; height: 10px;
+             border-radius: 50%; background-color: var(--secondary); 
+             position: absolute; top: 50%; left: 50%;
+             transform: translate(-50%, -50%) scale(0); 
+             transition: transform 0.18s ease-out;
+         }
+         .stimulus-option input[type="radio"]:checked {
+             border-color: var(--secondary); 
+             background-color: var(--white-ish); /* Keep background light */
+             box-shadow: 0 0 0 3px rgba(157, 191, 158, 0.3); /* Secondary green shadow */
+         }
+         .stimulus-option input[type="radio"]:checked::before { transform: translate(-50%, -50%) scale(1); }
+         .stimulus-option input[type="radio"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+         .stimulus-option label { cursor: pointer; vertical-align: middle; }
+
+          @media (max-width: 640px) {
+              .comparison-pair { flex-direction: column; gap: 0.5rem; }
+              .vs-divider { display: none; } /* Hide VS on mobile */
+              .stimulus-option { display: block; text-align: center; } /* Center radio buttons below labels */
+               .stimulus-label { justify-content: flex-start; /* Align left on mobile */ } 
+          }
+         /* --- END Paired Comparison CSS --- */
+
+         /* --- CSS for Results Panel (Paired Comparison) --- */
+        #pc-results-panel {
+            margin-top: 1.5rem; padding: 1.5rem; background-color: #FFFFFF; 
+            border-radius: 0.75rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); 
+            border-top: 4px solid var(--accent); 
+            opacity: 0; transform: translateY(20px); 
+            visibility: hidden; overflow: hidden; pointer-events: none;
+            transition: opacity 0.4s ease-out, transform 0.4s ease-out, visibility 0s 0.4s; 
+            will-change: opacity, transform;
+        }
+        #pc-results-panel.visible { 
+            opacity: 1; transform: translateY(0); 
+            visibility: visible; pointer-events: auto; 
+            transition: opacity 0.4s ease-out, transform 0.4s ease-out, visibility 0s 0s; 
+        }
+         /* Basic table styling */
+         .results-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 0.875rem; }
+         .results-table th, .results-table td { border: 1px solid var(--light-bg); padding: 0.5rem; text-align: center; }
+         .results-table th { background-color: var(--light-bg); font-weight: 600; color: var(--primary); }
+         .results-table tbody tr:nth-child(odd) { background-color: var(--bg-main); }
+        
+         /* Button styling */
+         .results-button {
+             display: inline-block; margin-top: 1.5rem; padding: 0.75rem 1.5rem; 
+             background-color: var(--primary); 
+             color: var(--white-ish); font-weight: 600; border-radius: 0.375rem; 
+             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); 
+             cursor: pointer; transition: background-color 0.2s ease, transform 0.12s ease; 
+         }
+         .results-button:hover { background-color: var(--secondary); }
+         .results-button:active { transform: scale(0.97); } 
+         /* --- END Results CSS --- */
+    </style>
+</head>
+<body class="relative"> 
+    
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-[-1]">
+        <div class="blob bg-secondary" style="width: 500px; height: 500px; top: -10%; left: -15%;"></div>
+        <div class="blob bg-accent" style="width: 600px; height: 600px; top: 20%; right: -20%;"></div>
+        <div class="blob bg-primary" style="width: 700px; height: 700px; top: 50%; left: -25%;"></div>
+        <div class="blob bg-secondary" style="width: 550px; height: 550px; top: 80%; right: -10%;"></div>
+    </div>
+
+    <main class="w-full px-4 py-16 sm:px-6 lg:px-8 relative z-10">
+        <div class="max-w-4xl mx-auto"> 
+
+            
+            <section class="mb-20 md:mb-24 fade-element"> 
+                <div class="bg-primary rounded-lg shadow-xl p-8 md:p-10 text-white-ish relative overflow-hidden">
+                     <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff30_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-6 font-serif relative z-10">Question:</h2>
+                    <div class="space-y-4 font-serif text-lg italic relative z-10">
+                        <p>3. Discuss the Method of Paired Comparisons.</p>
+                        <ul class="list-outside list-disc pl-6 space-y-2">
+                            <li>a) Describe how stimuli are compared and ranked in this method.</li>
+                            <li>b) Explain the mathematical basis used to derive the scale values.</li>
+                            <li>c) Indicate potential areas in psychology where this method is most effective.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            
+            <header class="mb-10 md:mb-12 text-center fade-element" style="transition-delay: 0.1s;"> 
+                <h1 class="text-4xl md:text-6xl font-black gradient-text uppercase tracking-wider font-serif">Method of Paired Comparisons</h1>
+                <p class="text-xl text-secondary mt-4 font-serif italic">Ranking Preferences Through Simple Choices</p>
+            </header>
+
+             
+             <div class="video-wrapper fade-element" style="transition-delay: 0.15s;">
+               <video id="infographic-player" class="infographic-video" controls preload="metadata" playsinline>
+                 <source src="https://res.cloudinary.com/dfkdbpuyx/video/upload/v1761668715/What_is_paired_comparison_scaling_in_research_imbaes.mp4" type="video/mp4">
+                 Your browser does not support the video tag.
+               </video>
+               
+               <div id="play-overlay" class="play-overlay">
+                   <svg class="play-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>
+                   </svg>
+               </div>
+             </div>
+
+             
+             <section id="pc-intro" class="mt-20 md:mt-24 mb-16 md:mb-20 fade-element" style="transition-delay: 0.2s;">
+                 <div class="text-center">
+                     <h2 class="text-3xl font-bold text-primary mb-4 font-serif"><span class="text-4xl mr-2">⚖️</span>Introduction: Simplifying Complex Choices</h2>
+                     <p class="text-lg leading-relaxed max-w-3xl mx-auto">
+                         The Method of Paired Comparisons, detailed by L. L. Thurstone in 1927, is a powerful and intuitive scaling technique used to measure subjective preferences and establish relative rankings. It's designed to solve a fundamental human problem: we are not very good at consistent, complex ranking.
+                         <br/><br/>
+                         If asked to rank 20 different items (like company logos or employee benefits) from best to worst, a person will struggle. Their <strong class="text-muted">"cognitive load"</strong> becomes too high, their criteria for "best" may shift mid-task, and the final ranking will be unreliable.
+                         <br/><br/>
+                         The paired comparison method brilliantly simplifies this. It breaks the complex task into its smallest component: a series of simple, head-to-head choices. It presents a respondent with only two objects, or stimuli, at a time and asks them to select one based on a specific criterion (e.g., "Which do you prefer?" or "Which is a bigger problem?"). By aggregating these simple, binary choices, a complete, reliable, and nuanced preference hierarchy can be built.
+                     </p>
+                 </div>
+             </section>
+            
+             
+             <div class="my-20 md:my-24 fade-element" style="transition-delay: 0.3s;"> 
+                 <div class="h-1 w-full bg-gradient-to-r from-transparent via-[#9DBF9E]/30 to-transparent blur-sm"></div> 
+             </div>
+
+             
+             <section id="pc-comparison-ranking" class="mb-20 md:mb-24 space-y-12 relative fade-element" style="transition-delay: 0.4s;">
+                  <h2 class="text-3xl font-bold gradient-text mb-6 font-serif text-center">a) How Stimuli are Compared & Ranked <span class="text-4xl ml-2">🔄</span></h2>
+                 
+                 <div class="bg-light p-8 rounded-lg shadow-md relative fade-element">
+                     <span class="absolute -top-4 -left-4 text-5xl opacity-20">1️⃣</span>
+                     <h3 class="font-bold text-lg text-primary mb-3">1. The Comparison Process: Head-to-Head</h3>
+                     <p class="text-sm leading-relaxed mb-3">A respondent is presented with two stimuli at a time. These "stimuli" can be text statements, images, brands, policy options, or any set of options. The respondent is then forced to make a direct choice between them. For example:</p>
+                     <ul class="list-disc list-outside pl-5 space-y-1 text-xs mb-3 text-gray-700">
+                         <li>Brand Preference: Coke vs. Pepsi</li>
+                         <li>Message Testing: "Which statement is more motivating?"</li>
+                         <li>Image Testing: [Image A] vs. [Image B]</li>
+                     </ul>
+                     <p class="text-sm leading-relaxed mb-3">This process is repeated with different pairs. In some designs, a "skip" option is available. However, a <strong class="text-primary">"forced choice"</strong> design is often preferred because it compels a trade-off. This mimics real-world decisions (e.g., a limited budget forces a choice) and can reveal subtle preferences a respondent might not even be consciously aware of. It forces them to "tip their hand" and declare a winner, even if by a narrow margin.</p>
+                 </div>
+
+                 <div class="bg-light p-8 rounded-lg shadow-md relative fade-element">
+                     <span class="absolute -top-4 right-4 text-5xl opacity-20">2️⃣</span>
+                     <h3 class="font-bold text-lg text-primary mb-3">2. Methods of Pairing & Ranking</h3>
+                     <p class="text-sm leading-relaxed mb-3">How many pairs someone sees depends on the scale of the research:</p>
+                     <ul class="space-y-3 text-sm leading-relaxed">
+                         <li>
+                             <strong class="text-primary">Complete Paired Comparison:</strong> In this method, every respondent is shown every possible pair of items. The total number of pairs is calculated by the formula <strong class="text-muted">n(n-1)/2</strong>, where 'n' is the number of items. <br/>
+                             <span class="text-muted">Example:</span> Ranking 4 brands of cold drinks (Coke, Pepsi, Sprite, Limca) involves 6 unique comparisons (4(3)/2 = 6). Ranking 15 options would require 105 pair votes. This method is extremely robust for understanding a single individual's complete preference map. It is best used for small item sets (e.g., under 15-20) or in controlled lab experiments.
+                         </li>
+                          <li>
+                             <strong class="text-primary">Partial Paired Comparison:</strong> This method is used for large-scale research or when ranking very long lists (e.g., 20 to 100+ items). It would be impossible to ask one person to make 435 pair votes (for a list of 30 items). Instead, each participant sees only a <strong class="text-muted">random sample of the pairs</strong> (e.g., 20 or 30). The overall ranking is then calculated from the aggregate data of all respondents. <br/>
+                             <span class="text-muted">Example:</span> A company with 10,000 users wanting to rank 50 potential features could show each user just 25 pairs. By aggregating the thousands of responses, a highly stable and reliable overall rank for all 50 features emerges.
+                         </li>
+                     </ul>
+                 </div>
+                 
+                  <div class="bg-light p-8 rounded-lg shadow-md relative fade-element">
+                     <span class="absolute -bottom-4 -left-4 text-5xl opacity-20 transform -rotate-6">🏆</span>
+                     <h3 class="font-bold text-lg text-primary mb-3">3. Deriving the Final Rank (Simple Method: Win Count)</h3>
+                     <p class="text-sm leading-relaxed mb-3">Once the votes are collected, a final rank is derived. The simplest method is by creating a preference score. This can be tracked in a Paired Comparison Matrix, where a '1' is given to the "winner" of each pair. The total score for each item is the sum of its "wins."</p>
+                     <p class="text-xs font-semibold mb-1 text-muted">Example Matrix (4 Drinks - 1 Person's Choices):</p>
+                     <div class="overflow-x-auto text-xs my-2">
+                         <table class="min-w-full border border-collapse border-primary/30">
+                              <thead>
+                                  <tr class="bg-primary/10">
+                                      <th class="border border-primary/30 p-1">Winner →</th>
+                                      <th class="border border-primary/30 p-1">Coke</th>
+                                      <th class="border border-primary/30 p-1">Pepsi</th>
+                                      <th class="border border-primary/30 p-1">Sprite</th>
+                                      <th class="border border-primary/30 p-1">Limca</th>
+                                      <th class="border border-primary/30 p-1 font-bold text-primary">Total Wins</th>
+                                  </tr>
+                              </thead>
+                              <tbody>
+                                  <tr><td class="border border-primary/30 p-1 font-semibold">Coke</td><td class="border border-primary/30 p-1 text-center">-</td><td class="border border-primary/30 p-1 text-center">0</td><td class="border border-primary/30 p-1 text-center">1</td><td class="border border-primary/30 p-1 text-center">1</td><td class="border border-primary/30 p-1 text-center font-bold">2</td></tr>
+                                  <tr><td class="border border-primary/30 p-1 font-semibold">Pepsi</td><td class="border border-primary/30 p-1 text-center">1</td><td class="border border-primary/30 p-1 text-center">-</td><td class="border border-primary/30 p-1 text-center">1</td><td class="border border-primary/30 p-1 text-center">1</td><td class="border border-primary/30 p-1 text-center font-bold text-primary">3</td></tr>
+                                  <tr><td class="border border-primary/30 p-1 font-semibold">Sprite</td><td class="border border-primary/30 p-1 text-center">0</td><td class="border border-primary/30 p-1 text-center">0</td><td class="border border-primary/30 p-1 text-center">-</td><td class="border border-primary/30 p-1 text-center">1</td><td class="border border-primary/30 p-1 text-center font-bold">1</td></tr>
+                                  <tr><td class="border border-primary/30 p-1 font-semibold">Limca</td><td class="border border-primary/30 p-1 text-center">0</td><td class="border border-primary/30 p-1 text-center">0</td><td class="border border-primary/30 p-1 text-center">0</td><td class="border border-primary/30 p-1 text-center">-</td><td class="border border-primary/30 p-1 text-center font-bold">0</td></tr>
+                              </tbody>
+                         </table>
+                     </div>
+                      <p class="text-sm leading-relaxed"><strong>Result:</strong> Pepsi (3 wins), Coke (2), Sprite (1), Limca (0). <br/><strong>Ranking:</strong> Pepsi > Coke > Sprite > Limca. This provides a clear, <span class="font-semibold text-muted">ordinal</span> ranking (the order of preference), but not the <span class="font-semibold text-muted">distance</span> between ranks.</p>
+                 </div>
+             </section>
+
+             <!-- Smooth Gradient Divider --><div class="my-20 md:my-24 fade-element"> 
+                 <div class="h-1 w-full bg-gradient-to-r from-transparent via-[#9DBF9E]/30 to-transparent blur-sm"></div> 
+             </div>
+
+             <!-- Section b) Mathematical Basis --><section id="pc-math-basis" class="mb-20 md:mb-24 space-y-12 relative fade-element">
+                 <h2 class="text-3xl font-bold gradient-text mb-6 font-serif text-center">b) Mathematical Basis for Scale Values <span class="text-4xl ml-2">📈</span></h2>
+                 <p class="text-center text-lg italic text-muted mb-10">Moving beyond simple ranks to measure preference strength.</p>
+
+                 <div class="bg-white p-8 rounded-lg shadow-lg relative border-l-4 border-accent fade-element">
+                     <span class="absolute -top-4 right-4 text-5xl opacity-15">%</span>
+                     <h3 class="text-xl font-bold text-accent mb-3 font-serif">1. Win Rate (Percentage Score)</h3>
+                     <p class="text-sm leading-relaxed mb-3">This is the most common, intuitive, and robust method for survey research. The scale value for an item is not just its total wins, but the percentage of times it won out of all comparisons it was in.</p>
+                     <p class="text-xs font-semibold mb-1 text-primary">Calculation:</p>
+                     <code class="block bg-light p-2 rounded text-xs text-center my-2">(Total Wins / Total Appearances) * 100</code>
+                     <p class="text-sm leading-relaxed mb-3"><span class="font-semibold text-muted">Example:</span> In a large partial comparison survey, 'Feature A' appeared in 5000 pairs and won 4000 times. Its Win Rate is (4000 / 5000) * 100 = 80.0%. 'Feature B' appeared 4900 times and won 3000 times. Its Win Rate is (3000 / 4900) * 100 ≈ 61.2%.</p>
+                     <p class="text-sm font-semibold text-accent">Interpretation:</p>
+                      <p class="text-sm leading-relaxed">This score (from 0 to 100) represents the likelihood of an option winning against any other randomly selected option. This is far more powerful than a simple rank. It tells us *how much more* Pepsi (e.g., Win Rate 85) is preferred over Coke (Win Rate 60). The 25-point gap between Pepsi and Coke is much larger than the 1-win gap in the simple ordinal rank, providing a true sense of preference magnitude and creating an <span class="font-semibold text-muted">interval-like scale</span>.</p>
+                 </div>
+
+                 <div class="bg-white p-8 rounded-lg shadow-lg relative border-l-4 border-accent fade-element">
+                      <span class="absolute -bottom-4 left-4 text-5xl opacity-15 transform rotate-12">♟️</span>
+                     <h3 class="text-xl font-bold text-accent mb-3 font-serif">2. Probabilistic Models (e.g., ELO, Bradley-Terry)</h3>
+                     <p class="text-sm leading-relaxed mb-3">This is a more complex, dynamic mathematical basis, famously used to rank chess players (e.g., on Chess.com) but rooted in psychological scaling models like the Bradley-Terry model.</p>
+                     <p class="text-xs font-semibold mb-1 text-primary">Concept:</p>
+                     <p class="text-xs leading-relaxed mb-3">These models operate on the principle that *who* an item beats is more important than just *how many* it beats. Instead of a static "Win Rate," each item is given a baseline score (e.g., 1500 in the ELO system). This score is dynamically adjusted after every single comparison.</p>
+                     <p class="text-xs font-semibold mb-1 text-primary">Mechanism:</p>
+                      <ul class="list-disc list-outside pl-4 space-y-1 text-xs mb-3 text-gray-700">
+                           <li>Winning against a high-ranked opponent (e.g., an item with a Win Rate of 90) grants a <strong class="text-primary">large increase</strong> to the item's own score. It's a significant "upset."</li>
+                           <li>Winning against a low-ranked opponent (e.g., Win Rate of 10) grants only a <strong class="text-primary">small increase</strong>. This was an expected outcome.</li>
+                           <li>Conversely, losing to a low-ranked opponent results in a <strong class="text-secondary">large penalty</strong> to the item's score.</li>
+                      </ul>
+                     <p class="text-sm leading-relaxed"><span class="font-semibold text-accent">Application:</span> While powerful for competitive systems, this method is less common for market research surveys because the "Win Rate" is generally sufficient, more stable in a large dataset, and far easier to interpret.</p>
+                 </div>
+            </section>
+
+             <!-- Smooth Gradient Divider --><div class="my-20 md:my-24 fade-element"> 
+                 <div class="h-1 w-full bg-gradient-to-r from-transparent via-[#9DBF9E]/30 to-transparent blur-sm"></div> 
+             </div>
+
+            <!-- Section c) Applications in Psychology --><section id="pc-applications" class="mb-20 md:mb-24 space-y-12 relative fade-element">
+                 <h2 class="text-3xl font-bold gradient-text mb-10 font-serif text-center">c) Effective Applications in Psychology <span class="text-4xl ml-2">🧠</span></h2>
+
+                 <div class="bg-light p-8 rounded-lg shadow-md relative fade-element">
+                     <span class="absolute -top-4 -left-4 text-5xl opacity-20">👂</span>
+                     <h3 class="font-bold text-lg text-primary mb-3">1. Psychophysics and Perception</h3>
+                     <p class="text-sm leading-relaxed">This aligns with Thurstone's original work on "comparative judgment." The method is extremely effective for measuring perceptions of physical stimuli where differences are subtle and hard to articulate on a numerical scale.</p>
+                     <p class="text-xs leading-relaxed mt-2 text-muted"><span class="font-semibold">Example:</span> To find the <span class="font-semibold text-primary">"Just Noticeable Difference" (JND)</span>. A participant is presented with two very similar weights and asked, "Which is heavier?" Or two nearly identical colors: "Which is brighter?" By forcing a choice, the researcher can statistically determine the smallest possible change in a stimulus (e.g., 2 grams, 1 shade of brightness) that a person can reliably detect 50% of the time.</p>
+                 </div>
+
+                 <div class="bg-light p-8 rounded-lg shadow-md relative fade-element">
+                     <span class="absolute -top-4 right-4 text-5xl opacity-20">❤️</span>
+                     <h3 class="font-bold text-lg text-primary mb-3">2. Measuring Subjective Attitudes & Social Values</h3>
+                     <p class="text-sm leading-relaxed">The primary use of paired comparison in psychology is to rank intangible, subjective constructs that have no objective measurement. It allows researchers to create a preference scale for abstract concepts.</p>
+                     <p class="text-xs leading-relaxed mt-2 text-muted"><span class="font-semibold">Example:</span> A social psychologist could use this method to study a person's value system. Instead of asking "How important is 'family' to you on a scale of 1-5?", they would present pairs. This forces a trade-off, which may even induce cognitive dissonance that reveals a truer, deeper preference.
+                        <br/>"Which is more important to you: <strong class="text-primary">Family</strong> or <strong class="text-primary">Career</strong>?"
+                        <br/>"Which is more important to you: <strong class="text-primary">Security</strong> or <strong class="text-primary">Freedom</strong>?"
+                     </p>
+                 </div>
+
+                  <div class="bg-light p-8 rounded-lg shadow-md relative fade-element">
+                     <span class="absolute -bottom-4 -left-4 text-5xl opacity-20 transform -rotate-12">🎲</span>
+                     <h3 class="font-bold text-lg text-primary mb-3">3. Decision-Making & Behavioral Economics</h3>
+                     <p class="text-sm leading-relaxed">This method is ideal for studying how people make choices, especially when choices involve risk and reward, a core tenet of utility theory. It mimics real-world decisions where options are often compared head-to-head.</p>
+                     <p class="text-xs leading-relaxed mt-2 text-muted"><span class="font-semibold">Example:</span> A researcher could study risk preferences by presenting pairs of gambles:
+                        <br/>Option A: A <strong class="text-success">100% chance</strong> to win <strong class="text-success">$50</strong>.
+                        <br/>Option B: A <strong class="text-secondary">50% chance</strong> to win <strong class="text-secondary">$120</strong>.
+                        <br/>A consistent choice of A reveals risk-aversion, while a choice of B reveals risk-seeking behavior. By pairing dozens of such gambles, a precise mathematical model of an individual's decision-making process can be built.
+                     </p>
+                 </div>
+            </section>
+            
+            <!-- Smooth Gradient Divider --><div class="my-20 md:my-24 fade-element"> 
+                 <div class="h-1 w-full bg-gradient-to-r from-transparent via-[#9DBF9E]/30 to-transparent blur-sm"></div> 
+             </div>
+
+             <!-- Paired Comparison - Interactive Example --><section id="pc-interactive-example" class="mb-20 md:mb-24 fade-element">
+                 <div class="text-center mb-10">
+                     <h2 class="text-3xl font-bold gradient-text mb-2 font-serif">Try It Out: Paired Comparison <span class="text-4xl ml-2">🖱️</span></h2>
+                    <p class="text-lg text-muted mt-1 italic">Which potential logo design element do you prefer?</p>
+                 </div>
+
+                 <div class="paired-comparison-container fade-element">
+                     <form id="pc-form">
+                         <p class="text-sm text-center mb-4 text-muted">Instructions: For each pair, select the element you prefer.</p>
+                         <div class="space-y-4">
+                             
+                             <div class="comparison-pair">
+                                 <span class="stimulus-label">✨ Icon A (Modern)</span>
+                                 <div class="stimulus-options flex justify-center space-x-4">
+                                     <span class="stimulus-option"><input type="radio" id="pair1_a" name="pair1" value="A"><label for="pair1_a">A</label></span>
+                                     <span class="vs-divider">vs</span>
+                                     <span class="stimulus-option"><input type="radio" id="pair1_b" name="pair1" value="B"><label for="pair1_b">B</label></span>
+                                 </div>
+                                 <span class="stimulus-label">📖 Icon B (Classic)</span>
+                             </div>
+                             
+                             <div class="comparison-pair">
+                                  <span class="stimulus-label">✨ Icon A (Modern)</span>
+                                  <div class="stimulus-options flex justify-center space-x-4">
+                                      <span class="stimulus-option"><input type="radio" id="pair2_a" name="pair2" value="A"><label for="pair2_a">A</label></span>
+                                      <span class="vs-divider">vs</span>
+                                      <span class="stimulus-option"><input type="radio" id="pair2_c" name="pair2" value="C"><label for="pair2_c">C</label></span>
+                                  </div>
+                                  <span class="stimulus-label">🌀 Icon C (Abstract)</span>
+                             </div>
+                             
+                             <div class="comparison-pair">
+                                  <span class="stimulus-label">✨ Icon A (Modern)</span>
+                                  <div class="stimulus-options flex justify-center space-x-4">
+                                      <span class="stimulus-option"><input type="radio" id="pair3_a" name="pair3" value="A"><label for="pair3_a">A</label></span>
+                                      <span class="vs-divider">vs</span>
+                                      <span class="stimulus-option"><input type="radio" id="pair3_d" name="pair3" value="D"><label for="pair3_d">D</label></span>
+                                  </div>
+                                  <span class="stimulus-label">⬜ Icon D (Minimal)</span>
+                             </div>
+
+                              <div class="comparison-pair">
+                                  <span class="stimulus-label">📖 Icon B (Classic)</span>
+                                  <div class="stimulus-options flex justify-center space-x-4">
+                                      <span class="stimulus-option"><input type="radio" id="pair4_b" name="pair4" value="B"><label for="pair4_b">B</label></span>
+                                      <span class="vs-divider">vs</span>
+                                      <span class="stimulus-option"><input type="radio" id="pair4_c" name="pair4" value="C"><label for="pair4_c">C</label></span>
+                                  </div>
+                                  <span class="stimulus-label">🌀 Icon C (Abstract)</span>
+                             </div>
+                             
+                             <div class="comparison-pair">
+                                  <span class="stimulus-label">📖 Icon B (Classic)</span>
+                                  <div class="stimulus-options flex justify-center space-x-4">
+                                      <span class="stimulus-option"><input type="radio" id="pair5_b" name="pair5" value="B"><label for="pair5_b">B</label></span>
+                                      <span class="vs-divider">vs</span>
+                                      <span class="stimulus-option"><input type="radio" id="pair5_d" name="pair5" value="D"><label for="pair5_d">D</label></span>
+                                  </div>
+                                  <span class="stimulus-label">⬜ Icon D (Minimal)</span>
+                             </div>
+                             
+                             <div class="comparison-pair">
+                                  <span class="stimulus-label">🌀 Icon C (Abstract)</span>
+                                  <div class="stimulus-options flex justify-center space-x-4">
+                                      <span class="stimulus-option"><input type="radio" id="pair6_c" name="pair6" value="C"><label for="pair6_c">C</label></span>
+                                      <span class="vs-divider">vs</span>
+                                      <span class="stimulus-option"><input type="radio" id="pair6_d" name="pair6" value="D"><label for="pair6_d">D</label></span>
+                                  </div>
+                                  <span class="stimulus-label">⬜ Icon D (Minimal)</span>
+                             </div>
+
+                         </div>
+                     </form>
+                      <div class="text-center">
+                           <button id="pc-results-button" class="results-button">Show Results</button>
+                           <p id="pc-error" class="text-secondary text-sm mt-2 hidden">Please choose a preference for every pair.</p> 
+                      </div>
+
+                       <div id="pc-results-panel" class="fade-element">
+                            <h3 class="text-xl font-bold text-center mb-4 font-serif text-primary">Preference Ranking</h3>
+                            <div class="overflow-x-auto">
+                                <table id="pc-results-table" class="results-table">
+                                     <thead>
+                                         <tr><th>Rank</th><th>Stimulus</th><th>Wins</th><th>Win Rate (Scale Value)</th></tr>
+                                     </thead>
+                                     <tbody>
+                                         
+                                     </tbody>
+                                </table>
+                            </div>
+                            <p id="pc-interpretation" class="text-sm italic text-muted text-center my-4"></p>
+                             <p class="text-xs text-center text-gray-500 italic mt-6">
+                                Disclaimer: The results shown here are illustrative only based on your choices in this simple example. They do not represent validated research data. Real applications use rigorous sampling and analysis.
+                            </p>
+                       </div>
+                 </div>
+            </section>
+            
+             <!-- Smooth Gradient Divider --><div class="my-20 md:my-24 fade-element"> 
+                 <div class="h-1 w-full bg-gradient-to-r from-transparent via-[#9DBF9E]/30 to-transparent blur-sm"></div> 
+             </div>
+
+            <!-- Advantages / Limitations Summary --><section id="pc-summary" class="mb-20 md:mb-24 space-y-12 relative fade-element">
+                  <h2 class="text-3xl font-bold gradient-text mb-10 font-serif text-center">Summary: Pros & Cons <span class="text-4xl ml-2">⚖️</span></h2>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                       <div class="bg-white p-8 rounded-lg shadow-lg relative border-l-4 border-accent fade-element">
+                           <span class="absolute -top-4 right-4 text-5xl opacity-15">✅</span>
+                           <h3 class="text-2xl font-bold text-accent mb-4 font-serif">Key Advantages</h3>
+                            <ul class="space-y-2 text-sm leading-relaxed list-disc list-outside pl-5">
+                                <li><strong>Simple for Respondents:</strong> Choosing between two options has low cognitive load, leading to more reliable answers, especially for long lists or complex stimuli.</li>
+                                <li><strong>Handles Long Lists:</strong> Partial comparison allows ranking hundreds of items by distributing the task.</li>
+                                <li><strong>Forces Trade-offs:</strong> Reveals subtle preferences and mimics real-world decision-making.</li>
+                                <li><strong>Creates Numerical Data:</strong> Converts subjective choices into interval-like scores (Win Rate) suitable for analysis.</li>
+                            </ul>
+                       </div>
+
+                       <div class="bg-warning p-8 rounded-lg shadow-md relative border-l-4 border-secondary fade-element">
+                           <span class="absolute -bottom-4 right-4 text-5xl opacity-15">⚠️</span>
+                           <h3 class="text-2xl font-bold text-secondary mb-4 font-serif">Key Limitations</h3>
+                            <ul class="space-y-2 text-sm leading-relaxed list-disc list-outside pl-5">
+                                <li><strong>Number of Pairs:</strong> Can become very large [n(n-1)/2], potentially causing fatigue even in partial designs if not managed well.</li>
+                                <li><strong>Transitivity Errors:</strong> Assumes rational choices (if A>B and B>C, then A>C). Intransitive responses (A>B, B>C, C>A) can occur due to error or shifting criteria.</li>
+                                <li><strong>Artificial Context:</strong> Choosing between two items isn't always how people choose in real life (e.g., choosing 1 from 5 options on a shelf).</li>
+                                <li><strong>Relative, Not Absolute:</strong> Shows which item is preferred more, but not how much *either* item is liked overall. The "winner" might just be the "least disliked."</li>
+                            </ul>
+                       </div>
+                  </div>
+             </section>
+
+
+             <!-- Smooth Gradient Divider --><div class="my-20 md:my-24 fade-element"> 
+                 <div class="h-1 w-full bg-gradient-to-r from-transparent via-[#9DBF9E]/30 to-transparent blur-sm"></div> 
+             </div>
+
+            <!-- Conclusion Section --><section id="pc-conclusion" class="mb-16 md:mb-20 text-center fade-element"> 
+                <h2 class="text-3xl font-bold gradient-text mb-6 font-serif">Conclusion: Powerful Tool for Ranking <span class="text-4xl ml-2">🥇</span></h2>
+                <div class="max-w-3xl mx-auto bg-white p-8 rounded-lg shadow-lg relative">
+                     <span class="absolute top-4 right-4 text-4xl opacity-10">💡</span>
+                    <p class="text-lg leading-relaxed mb-6">
+                         The Method of Paired Comparisons is a robust and highly effective tool for transforming complex, subjective ranking tasks into a series of simple, intuitive choices. Its strength lies in its ability to force trade-offs, revealing a respondent's true preference hierarchy in a way that simple rating scales (like a 1-5 scale) cannot.
+                    </p>
+                    <div class="mt-6 bg-light rounded-lg p-6 border-l-4 border-accent text-left"> 
+                        <blockquote class="italic text-base leading-relaxed">
+                            <p class="mb-4">While it has significant limitations—most notably the logistical challenge of the n(n-1)/2 formula, the risk of transitivity errors, and its purely relative nature—its applications are vast. Its ability to create interval-level data from simple choices makes it invaluable.</p>
+                             <p>From its origins in measuring psychological perception to its modern use in prioritizing product roadmaps and ranking brand attributes, it remains a cornerstone method for anyone seeking to quantify and rank the intangible.</p>
+                        </blockquote>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // Scroll Animation Logic
+        const fadeElements = document.querySelectorAll('.fade-element');
+        const observerOptions = { threshold: 0.1 }; 
+        const scrollObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              scrollObserver.unobserve(entry.target); 
+            }
+          });
+        }, observerOptions);
+        fadeElements.forEach(el => scrollObserver.observe(el));
+
+        // Video Overlay Logic
+        const videoPlayer = document.getElementById('infographic-player');
+        const playOverlay = document.getElementById('play-overlay');
+
+        if (videoPlayer && playOverlay) {
+            const hideOverlay = () => playOverlay.classList.add('hidden');
+            const showOverlay = () => playOverlay.classList.remove('hidden');
+            playOverlay.addEventListener('click', () => videoPlayer.play());
+            videoPlayer.addEventListener('play', hideOverlay);
+            videoPlayer.addEventListener('playing', hideOverlay); 
+            videoPlayer.addEventListener('pause', showOverlay);
+            videoPlayer.addEventListener('ended', showOverlay);
+            videoPlayer.addEventListener('loadedmetadata', () => { if(videoPlayer.paused) { showOverlay(); } });
+        }
+        
+        // --- Paired Comparison Interaction Logic ---
+        const pcForm = document.getElementById('pc-form');
+        const pcButton = document.getElementById('pc-results-button');
+        const pcResultsPanel = document.getElementById('pc-results-panel');
+        const pcError = document.getElementById('pc-error');
+        const pcResultsTableBody = document.querySelector('#pc-results-table tbody');
+        const pcInterpretationEl = document.getElementById('pc-interpretation');
+        
+        const stimuli = ['A', 'B', 'C', 'D']; // Our example stimuli
+        const totalPairs = stimuli.length * (stimuli.length - 1) / 2;
+
+        if (pcForm && pcButton && pcResultsPanel) {
+            pcButton.addEventListener('click', () => {
+                 if (pcResultsPanel.classList.contains('visible')) {
+                     pcResultsPanel.classList.remove('visible');
+                     pcButton.textContent = 'Show Results';
+                     pcError.classList.add('hidden');
+                 } else {
+                     calculateAndShowPCResults();
+                 }
+             });
+             
+            // Live update if results are visible
+            pcForm.addEventListener('change', () => {
+                 if (pcResultsPanel.classList.contains('visible')) {
+                     calculateAndShowPCResults(false); 
+                 }
+            });
+        }
+
+        function calculateAndShowPCResults(toggleButtonText = true) {
+             const formData = new FormData(pcForm);
+             const wins = {}; // { A: 0, B: 0, C: 0, D: 0 }
+             stimuli.forEach(s => wins[s] = 0);
+             let answeredCount = 0;
+             
+             // Count wins based on form data
+             for (let i = 1; i <= totalPairs; i++) {
+                 const pairName = `pair${i}`;
+                 if (formData.has(pairName)) {
+                     const winner = formData.get(pairName);
+                     if (wins[winner] !== undefined) {
+                          wins[winner]++;
+                     }
+                     answeredCount++;
+                 }
+             }
+
+            // Check if all pairs answered (only on initial button click)
+             if (toggleButtonText && answeredCount < totalPairs) {
+                 pcError.classList.remove('hidden');
+                 pcResultsPanel.classList.remove('visible');
+                 pcButton.textContent = 'Show Results';
+                 return;
+             }
+             // Handle live update where answers become incomplete
+              if (!toggleButtonText && answeredCount < totalPairs) {
+                 pcResultsPanel.classList.remove('visible');
+                 pcButton.textContent = 'Show Results';
+                 pcError.classList.remove('hidden'); // Show error again
+                 return;
+             }
+
+
+            pcError.classList.add('hidden');
+
+             // Create results array: [ { stimulus: 'A', wins: 2 }, ... ]
+             const results = stimuli.map(s => ({
+                 stimulus: s,
+                 wins: wins[s],
+                 // Simple Scale Value: Win Rate (out of max possible wins, which is n-1)
+                 scaleValue: ((wins[s] / (stimuli.length - 1)) * 100).toFixed(1) 
+             }));
+
+             // Sort by wins (descending)
+             results.sort((a, b) => b.wins - a.wins);
+
+             // Populate table
+             pcResultsTableBody.innerHTML = ''; // Clear previous
+             results.forEach((result, index) => {
+                 const rank = index + 1;
+                 const row = pcResultsTableBody.insertRow();
+                  // Map stimulus ID to full name for display
+                 let stimulusName = `Icon ${result.stimulus}`;
+                 if (result.stimulus === 'A') stimulusName = '✨ Icon A (Modern)';
+                 else if (result.stimulus === 'B') stimulusName = '📖 Icon B (Classic)';
+                 else if (result.stimulus === 'C') stimulusName = '🌀 Icon C (Abstract)';
+                 else if (result.stimulus === 'D') stimulusName = '⬜ Icon D (Minimal)';
+                 
+                 row.innerHTML = `
+                     <td>${rank}</td>
+                     <td>${stimulusName}</td>
+                     <td>${result.wins}</td>
+                     <td>${result.scaleValue}%</td>
+                 `;
+             });
+             
+             // Interpretation
+             let interpretation = `Based on your choices, the preference ranking is: ${results.map(r => `Icon ${r.stimulus}`).join(' > ')}. `;
+             if (results.length > 1 && results[0].wins > results[1].wins) {
+                  interpretation += `Icon ${results[0].stimulus} is the clear preferred element in this set.`
+             } else if (results.length > 1 && results[0].wins === results[1].wins ) {
+                  interpretation += `Icons ${results[0].stimulus} and ${results[1].stimulus} are tied for the most preferred.`
+             } else if (results.length === 1) {
+                  interpretation += `Icon ${results[0].stimulus} is the preferred element.`
+             }
+             pcInterpretationEl.textContent = interpretation;
+
+
+             // Show panel and update button text only if triggered by button click
+             if (toggleButtonText) { 
+                pcResultsPanel.classList.add('visible');
+                pcButton.textContent = 'Hide Results';
+             }
+        }
+        
+    </script>
+    
+
+</body>
+</html>
+
